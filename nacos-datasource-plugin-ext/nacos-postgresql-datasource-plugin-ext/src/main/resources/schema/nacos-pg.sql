@@ -27,7 +27,7 @@ CREATE TABLE "config_info" (
   "gmt_create" timestamp(6) NOT NULL,
   "gmt_modified" timestamp(6) NOT NULL,
   "src_user" text ,
-  "src_ip" varchar(20) ,
+  "src_ip" varchar(100) ,
   "app_name" varchar(128) ,
   "tenant_id" varchar(128) ,
   "c_desc" varchar(256) ,
@@ -83,6 +83,28 @@ BEGIN;
 COMMIT;
 
 -- ----------------------------
+-- Table structure for config_info_gray
+-- ----------------------------
+DROP TABLE IF EXISTS "config_info_gray";
+CREATE TABLE "config_info_gray" (
+  "id" bigserial NOT NULL,
+  "data_id" varchar(255)  NOT NULL,
+  "group_id" varchar(128)  NOT NULL,
+  "content" text  NOT NULL,
+  "md5" varchar(32) DEFAULT NULL,
+  "src_user" text ,
+  "src_ip" varchar(100) DEFAULT NULL,
+  "gmt_create" timestamp(6) NOT NULL,
+  "gmt_modified" timestamp(6) NOT NULL,
+  "app_name" varchar(128) DEFAULT NULL,
+  "tenant_id" varchar(128) DEFAULT '',
+  "gray_name" varchar(128)  NOT NULL,
+  "gray_rule" text NOT NULL,
+  "encrypted_data_key" text  NOT NULL DEFAULT ''
+)
+;
+
+-- ----------------------------
 -- Table structure for config_info_beta
 -- ----------------------------
 DROP TABLE IF EXISTS "config_info_beta";
@@ -97,7 +119,7 @@ CREATE TABLE "config_info_beta" (
   "gmt_create" timestamp(6) NOT NULL,
   "gmt_modified" timestamp(6) NOT NULL,
   "src_user" text ,
-  "src_ip" varchar(20) ,
+  "src_ip" varchar(100) ,
   "tenant_id" varchar(128) ,
   "encrypted_data_key" text  NOT NULL
 )
@@ -139,7 +161,7 @@ CREATE TABLE "config_info_tag" (
   "gmt_create" timestamp(6) NOT NULL,
   "gmt_modified" timestamp(6) NOT NULL,
   "src_user" text ,
-  "src_ip" varchar(20) 
+  "src_ip" varchar(100)
 )
 ;
 COMMENT ON COLUMN "config_info_tag"."id" IS 'id';
@@ -240,7 +262,7 @@ CREATE TABLE "his_config_info" (
   "gmt_create" timestamp(6) NOT NULL  DEFAULT '2010-05-05 00:00:00',
   "gmt_modified" timestamp(6) NOT NULL,
   "src_user" text ,
-  "src_ip" varchar(20) ,
+  "src_ip" varchar(100) ,
   "op_type" char(10) ,
   "tenant_id" varchar(128) ,
   "encrypted_data_key" text  NOT NULL
@@ -389,6 +411,18 @@ CREATE UNIQUE INDEX "uk_configinfoaggr_datagrouptenantdatum" ON "config_info_agg
 -- Primary Key structure for table config_info_aggr
 -- ----------------------------
 ALTER TABLE "config_info_aggr" ADD CONSTRAINT "config_info_aggr_pkey" PRIMARY KEY ("id");
+
+-- ----------------------------
+-- Indexes structure for table config_info_gray
+-- ----------------------------
+CREATE UNIQUE INDEX "uk_configinfogray_datagrouptenantgray" ON "config_info_gray" USING btree ("data_id","group_id","tenant_id","gray_name");
+CREATE INDEX "idx_dataid_gmt_modified" ON "config_info_gray" USING btree ("data_id","gmt_modified");
+CREATE INDEX "idx_gmt_modified" ON "config_info_gray" USING btree ("gmt_modified");
+
+-- ----------------------------
+-- Primary Key structure for table config_info_gray
+-- ----------------------------
+ALTER TABLE "config_info_gray" ADD CONSTRAINT "config_info_gray_pkey" PRIMARY KEY ("id");
 
 -- ----------------------------
 -- Indexes structure for table config_info_beta
