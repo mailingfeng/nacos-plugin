@@ -13,11 +13,11 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
+CREATE DATABASE nacos WITH ENCODING 'UTF8';
+\c nacos;
 -- ----------------------------
 -- Table structure for config_info
 -- ----------------------------
-DROP TABLE IF EXISTS "config_info";
 CREATE TABLE "config_info" (
   "id" bigserial NOT NULL,
   "data_id" varchar(255)  NOT NULL,
@@ -35,7 +35,7 @@ CREATE TABLE "config_info" (
   "effect" varchar(64) ,
   "type" varchar(64) ,
   "c_schema" text ,
-  "encrypted_data_key" text  NOT NULL
+  "encrypted_data_key" text  NOT NULL DEFAULT ''
 )
 ;
 
@@ -55,7 +55,6 @@ COMMENT ON TABLE "config_info" IS 'config_info';
 -- ----------------------------
 -- Table structure for config_info_aggr
 -- ----------------------------
-DROP TABLE IF EXISTS "config_info_aggr";
 CREATE TABLE "config_info_aggr" (
   "id" bigserial NOT NULL,
   "data_id" varchar(255)  NOT NULL,
@@ -64,7 +63,7 @@ CREATE TABLE "config_info_aggr" (
   "content" text  NOT NULL,
   "gmt_modified" timestamp(6) NOT NULL,
   "app_name" varchar(128) ,
-  "tenant_id" varchar(128) 
+  "tenant_id" varchar(128)
 )
 ;
 COMMENT ON COLUMN "config_info_aggr"."id" IS 'id';
@@ -85,7 +84,6 @@ COMMIT;
 -- ----------------------------
 -- Table structure for config_info_gray
 -- ----------------------------
-DROP TABLE IF EXISTS "config_info_gray";
 CREATE TABLE "config_info_gray" (
   "id" bigserial NOT NULL,
   "data_id" varchar(255)  NOT NULL,
@@ -107,7 +105,6 @@ CREATE TABLE "config_info_gray" (
 -- ----------------------------
 -- Table structure for config_info_beta
 -- ----------------------------
-DROP TABLE IF EXISTS "config_info_beta";
 CREATE TABLE "config_info_beta" (
   "id" bigserial NOT NULL,
   "data_id" varchar(255)  NOT NULL,
@@ -121,7 +118,7 @@ CREATE TABLE "config_info_beta" (
   "src_user" text ,
   "src_ip" varchar(100) ,
   "tenant_id" varchar(128) ,
-  "encrypted_data_key" text  NOT NULL
+  "encrypted_data_key" text  NOT NULL DEFAULT ''
 )
 ;
 COMMENT ON COLUMN "config_info_beta"."id" IS 'id';
@@ -148,7 +145,6 @@ COMMIT;
 -- ----------------------------
 -- Table structure for config_info_tag
 -- ----------------------------
-DROP TABLE IF EXISTS "config_info_tag";
 CREATE TABLE "config_info_tag" (
   "id" bigserial NOT NULL,
   "data_id" varchar(255)  NOT NULL,
@@ -187,7 +183,6 @@ COMMIT;
 -- ----------------------------
 -- Table structure for config_tags_relation
 -- ----------------------------
-DROP TABLE IF EXISTS "config_tags_relation";
 CREATE TABLE "config_tags_relation" (
   "id" bigserial NOT NULL,
   "tag_name" varchar(128)  NOT NULL,
@@ -215,7 +210,6 @@ COMMIT;
 -- ----------------------------
 -- Table structure for group_capacity
 -- ----------------------------
-DROP TABLE IF EXISTS "group_capacity";
 CREATE TABLE "group_capacity" (
   "id" bigserial NOT NULL,
   "group_id" varchar(128)  NOT NULL DEFAULT '',
@@ -225,8 +219,8 @@ CREATE TABLE "group_capacity" (
   "max_aggr_count" int4 NOT NULL DEFAULT '0',
   "max_aggr_size" int4 NOT NULL DEFAULT '0',
   "max_history_count" int4 NOT NULL DEFAULT '0',
-  "gmt_create" timestamp(6) NOT NULL DEFAULT '0',
-  "gmt_modified" timestamp(6) NOT NULL DEFAULT '0'
+  "gmt_create" timestamp(6) NOT NULL,
+  "gmt_modified" timestamp(6) NOT NULL
 )
 ;
 COMMENT ON COLUMN "group_capacity"."id" IS '主键ID';
@@ -250,7 +244,6 @@ COMMIT;
 -- ----------------------------
 -- Table structure for his_config_info
 -- ----------------------------
-DROP TABLE IF EXISTS "his_config_info";
 CREATE TABLE "his_config_info" (
   "id" int8 NOT NULL,
   "nid" bigserial NOT NULL,
@@ -264,8 +257,11 @@ CREATE TABLE "his_config_info" (
   "src_user" text ,
   "src_ip" varchar(100) ,
   "op_type" char(10) ,
-  "tenant_id" varchar(128) ,
-  "encrypted_data_key" text  NOT NULL
+  "tenant_id" varchar(128) DEFAULT '',
+  "encrypted_data_key" text  NOT NULL DEFAULT '',
+  "publish_type" varchar(50)  DEFAULT 'formal',
+  "gray_name" varchar(50)  DEFAULT NULL,
+  "ext_info" text
 )
 ;
 COMMENT ON COLUMN "his_config_info"."app_name" IS 'app_name';
@@ -277,7 +273,6 @@ COMMENT ON TABLE "his_config_info" IS '多租户改造';
 -- ----------------------------
 -- Table structure for permissions
 -- ----------------------------
-DROP TABLE IF EXISTS "permissions";
 CREATE TABLE "permissions" (
   "role" varchar(50)  NOT NULL,
   "resource" varchar(512)  NOT NULL,
@@ -294,7 +289,6 @@ COMMIT;
 -- ----------------------------
 -- Table structure for roles
 -- ----------------------------
-DROP TABLE IF EXISTS "roles";
 CREATE TABLE "roles" (
   "username" varchar(50)  NOT NULL,
   "role" varchar(50)  NOT NULL
@@ -311,7 +305,6 @@ COMMIT;
 -- ----------------------------
 -- Table structure for tenant_capacity
 -- ----------------------------
-DROP TABLE IF EXISTS "tenant_capacity";
 CREATE TABLE "tenant_capacity" (
   "id" bigserial NOT NULL,
   "tenant_id" varchar(128)  NOT NULL DEFAULT '',
@@ -321,8 +314,8 @@ CREATE TABLE "tenant_capacity" (
   "max_aggr_count" int4 NOT NULL DEFAULT '0',
   "max_aggr_size" int4 NOT NULL DEFAULT '0',
   "max_history_count" int4 NOT NULL DEFAULT '0',
-  "gmt_create" timestamp(6) NOT NULL DEFAULT '0',
-  "gmt_modified" timestamp(6) NOT NULL DEFAULT '0'
+  "gmt_create" timestamp(6) NOT NULL,
+  "gmt_modified" timestamp(6) NOT NULL
 )
 ;
 COMMENT ON COLUMN "tenant_capacity"."id" IS '主键ID';
@@ -346,7 +339,6 @@ COMMIT;
 -- ----------------------------
 -- Table structure for tenant_info
 -- ----------------------------
-DROP TABLE IF EXISTS "tenant_info";
 CREATE TABLE "tenant_info" (
   "id" bigserial NOT NULL,
   "kp" varchar(128)  NOT NULL,
@@ -377,7 +369,6 @@ COMMIT;
 -- ----------------------------
 -- Table structure for users
 -- ----------------------------
-DROP TABLE IF EXISTS "users";
 CREATE TABLE "users" (
   "username" varchar(50)  NOT NULL,
   "password" varchar(500)  NOT NULL,
@@ -389,7 +380,7 @@ CREATE TABLE "users" (
 -- Records of users
 -- ----------------------------
 BEGIN;
-INSERT INTO "users" VALUES ('nacos', '$2a$10$EuWPZHzz32dJN7jexM34MOeYirDdFAZm2kuWj7VEOJhhZkDrxfvUu', TRUE);
+INSERT INTO "users" VALUES ('nacos', '$2a$10$HYSdbqJNoP588GYmRi/NVOLyJ18ZlnEoZJQApVlBOEg4h07e6gK3S', TRUE);
 COMMIT;
 
 -- ----------------------------
@@ -416,8 +407,8 @@ ALTER TABLE "config_info_aggr" ADD CONSTRAINT "config_info_aggr_pkey" PRIMARY KE
 -- Indexes structure for table config_info_gray
 -- ----------------------------
 CREATE UNIQUE INDEX "uk_configinfogray_datagrouptenantgray" ON "config_info_gray" USING btree ("data_id","group_id","tenant_id","gray_name");
-CREATE INDEX "idx_dataid_gmt_modified" ON "config_info_gray" USING btree ("data_id","gmt_modified");
-CREATE INDEX "idx_gmt_modified" ON "config_info_gray" USING btree ("gmt_modified");
+CREATE INDEX "idx_configinfogray_dataid_gmt_modified" ON "config_info_gray" USING btree ("data_id","gmt_modified");
+CREATE INDEX "idx_configinfogray_gmt_modified" ON "config_info_gray" USING btree ("gmt_modified");
 
 -- ----------------------------
 -- Primary Key structure for table config_info_gray
@@ -476,13 +467,13 @@ ALTER TABLE "group_capacity" ADD CONSTRAINT "group_capacity_pkey" PRIMARY KEY ("
 -- ----------------------------
 -- Indexes structure for table his_config_info
 -- ----------------------------
-CREATE INDEX "idx_did" ON "his_config_info" USING btree (
+CREATE INDEX "idx_hisconfig_did" ON "his_config_info" USING btree (
   "data_id"
 );
-CREATE INDEX "idx_gmt_create" ON "his_config_info" USING btree (
+CREATE INDEX "idx_hisconfig_gmt_create" ON "his_config_info" USING btree (
   "gmt_create"
 );
-CREATE INDEX "idx_gmt_modified" ON "his_config_info" USING btree (
+CREATE INDEX "idx_hisconfig_gmt_modified" ON "his_config_info" USING btree (
   "gmt_modified"
 );
 
